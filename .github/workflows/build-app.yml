@@ -1,7 +1,7 @@
 name: Build phone app
 on:
   push:
-    paths: ["**.zip", ".github/workflows/**"]
+    paths: ["**.zip", ".github/workflows/**", "phone-source/**"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,6 +18,10 @@ jobs:
           unzip -q -o "$Z" -d src
           mkdir -p src/headunit/phone-app/app/src/main/assets/hu
           cp -r src/headunit/web/. src/headunit/phone-app/app/src/main/assets/hu/
+      - name: Apply current phone source
+        run: |
+          cp -r phone-source/. src/headunit/phone-app/app/src/main/
+          sed -i -E 's/versionCode = [0-9]+/versionCode = 17/; s/versionName = "[^"]+"/versionName = "7.8"/' src/headunit/phone-app/app/build.gradle.kts
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
@@ -30,4 +34,4 @@ jobs:
         run: |
           cp src/headunit/phone-app/app/build/outputs/apk/debug/app-debug.apk HeadUnitLink.apk
           V=$(cat src/headunit/VERSION)
-          gh release create "app-${{ github.run_number }}" HeadUnitLink.apk --title "Head Unit Link (head unit $V)" --notes "Install HeadUnitLink.apk on the phone."
+          gh release create "app-${{ github.run_number }}" HeadUnitLink.apk --title "Head Unit Link 7.8 — Phone Tools" --notes "Install HeadUnitLink.apk on the phone."
